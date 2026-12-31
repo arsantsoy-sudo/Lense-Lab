@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LenseLab — Гравитационное микролинзирование</title>
+<meta name="description" content="Как звезда меняет путь света другой звезды? Сравните наблюдение с линзой и без неё, изучите кривую блеска и проведите три опыта.">
+<link rel="stylesheet" href="assets/lab.css">
+<script defer src="assets/binary.js"></script><script defer src="assets/language.js"></script><script defer src="assets/event.js"></script><script defer src="assets/sky.js"></script><script defer src="assets/lab.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6L3 20q0 1 2 1h14q2 0 2-1L14 9V3M7 14h10"/></symbol>
+<symbol id="export" viewBox="0 0 24 24"><path d="M4 14v6h16v-6M12 2v13m-5-5 5 5 5-5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 0 7"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="rays" viewBox="0 0 24 24"><path d="M1 12Q12 0 23 12 12 24 1 12Z"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+</defs></svg>
+<header>
+<div class="identity">
+<svg class="logo" aria-hidden="true" viewBox="0 0 50 44"><circle cx="25" cy="22" r="15" stroke-width="1.4"/><ellipse cx="25" cy="22" rx="24" ry="7" transform="rotate(-34 25 22)" stroke-width="1.25"/><path fill="currentColor" stroke="none" d="M25 9Q26 21 35 22Q26 23 25 35Q24 23 15 22Q24 21 25 9M38 2Q39 8 44 8Q39 9 38 14Q37 9 32 8Q37 8 38 2"/></svg>
+<span>LenseLab</span></div>
+<h1>Гравитационное микролинзирование</h1>
+<nav aria-label="Режим работы">
+<button id="learn" aria-pressed="true"><svg><use href="#book"/></svg>Как это работает</button>
+<button id="lab" aria-pressed="false"><svg><use href="#flask"/></svg>Практикум</button>
+<button id="planet" aria-pressed="false">Звезда с планетой</button>
+<button id="archive">KMTNet</button>
+<button id="tourBtn">Подсказки</button>
+
+<button id="files"><svg><use href="#export"/></svg>Экспорт</button>
+</nav><select id="language" aria-label="Language"><option value="en">EN</option><option value="ko">한국어</option><option value="ru">RU</option></select>
+</header>
+<div id="walk" hidden><div class="guideText" aria-live="polite"><b id="stepNo"></b><span id="prompt"></span></div><div class="walkControl"><button id="skip">Пропустить</button><button id="fwd" class="primary">Далее</button></div></div>
+<main>
+<aside id="guide" aria-label="Учебные материалы">
+<div class="cap" id="guideTitle">Главы</div>
+<div id="chapters"></div>
+<div id="reading" aria-live="polite">
+<h2 id="title"></h2>
+<div id="explain"></div>
+<p id="hint"></p>
+<details id="answer" hidden><summary>Проверить себя</summary><p id="solution"></p></details>
+</div>
+<div class="advance"><button id="info">Формулы и допущения</button><button id="next"></button></div>
+</aside>
+<div class="center">
+<section class="universe" aria-label="Схема микролинзирования">
+<div class="toolbar">
+<div id="binaryHead" hidden>Положение на небе <span>· в единицах θ<sub>E</sub></span></div><div class="views"><button id="side" aria-pressed="true"><svg><use href="#rays"/></svg>Путь света</button>
+<button id="front" aria-pressed="false"><svg><use href="#eye"/></svg>Вид с Земли</button></div>
+<label class="switch"><input type="checkbox" id="lens" checked><span></span><b id="lensState">С линзой</b></label>
+</div>
+<div class="picture"><button id="bend" hidden>Показать изгиб</button><canvas id="space" role="img" aria-label="Свет далёкой звезды огибает звезду-линзу с двух сторон и попадает на Землю"></canvas><canvas id="lightLayer" aria-hidden="true" hidden></canvas><button id="toggleLight" hidden><span class="photon"></span>Фотоны<svg aria-hidden="true"><use id="photonIcon" href="#pause"/></svg></button></div>
+<div id="caption"></div>
+</section>
+<section class="graph">
+<div class="row heading"><h2 id="chartTitle">Кривая блеска</h2><div class="mini"><button id="zoom">±15 сут.</button><button id="delta" hidden>Разность</button>
+<button id="imagePlot" aria-label="Сохранить график PNG" title="Сохранить график PNG"><svg><use href="#export"/></svg></button>
+<button id="expand" title="Развернуть график" aria-label="Развернуть график" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button></div><div class="peak">Максимум <b id="peak"></b></div></div>
+<div id="key"></div><div class="plot"><canvas tabindex="0" id="chart" role="img" aria-label="Усиление света за 120 дней. Выберите день нажатием на график."></canvas></div>
+<div class="transport">
+<button id="run" title="Воспроизвести" aria-label="Воспроизвести"><svg><use id="runIcon" href="#play"/></svg></button>
+<span id="day"></span>
+<input aria-label="День наблюдения" type="range" id="time" min="-60" max="60" step=".1" value="0">
+<button id="topbtn">К пику</button>
+</div></section>
+</div>
+<aside id="settings" aria-label="Наблюдение и параметры">
+<div class="scope">
+<h2>В телескопе</h2>
+<canvas id="field" role="img" aria-label="Модель поля звёзд. Изменение яркости в центре поля"></canvas>
+<div class="row bright"><span>Усиление</span><b id="amp"></b></div>
+<div id="sumLight" hidden></div><p id="signal"></p>
+</div>
+<div class="options">
+<div class="row"><h2 id="paramTitle">Одна линза</h2><button id="reset" title="Сбросить параметры"><svg><use href="#refresh"/></svg>Сброс</button></div>
+<div id="world" hidden>
+<label for="mass">Масса линзы <output id="massOut"></output></label><input id="mass" type="range" min=".1" max="2" value=".5" step=".1">
+<label for="dl">До линзы <output id="dlOut"></output></label><input id="dl" type="range" min=".5" max="7.5" value="4" step=".5">
+<label for="ds">До источника <output id="dsOut"></output></label><input id="ds" type="range" min="4" max="12" value="8" step=".5">
+<label for="speed">Скорость <output id="speedOut"></output></label><input type="range" id="speed" min="60" max="360" step="10" value="180">
+<p id="scales"></p><small>Скорость поперёк луча зрения в плоскости линзы. Расстояния от Земли. 1 кпк ≈ 3262 световых года.</small></div>
+<div id="pair" hidden>
+<label for="ratio">Отношение масс <i>q</i><output id="ratioOut"></output></label><input id="ratio" type="range" min="0" max="3" value="3">
+<small>Масса планеты, делённая на массу звезды.</small>
+<label for="sep">Расстояние <i>s</i><output id="sepOut"></output></label><input id="sep" type="range" min="0" max="4" value="3">
+<small>Проекция расстояния между телами в радиусах Эйнштейна.</small>
+<label for="angle">Направление <i>α</i><output id="angleOut"></output></label><input id="angle" type="range" min="0" max="2" value="1">
+<small>Угол между осью системы и движением источника.</small>
+<p id="pairNote">u₀ = 0,09 · tE = 41 сут.<br>Радиус источника ρ = 0,001.</p></div>
+<div id="normal"><label for="u">Расстояние <i>u₀</i><output id="uo"></output></label><input id="u" type="range" min=".05" max="1" step=".05" value=".3">
+<small>Минимальное расстояние на небе в радиусах Эйнштейна.</small>
+<label for="e">Время <i>t<sub>E</sub></i><output id="eo"></output></label><input id="e" type="range" min="5" max="40" value="20">
+<small>За это время источник смещается на один радиус Эйнштейна.</small>
+<label for="z">День пика <i>t₀</i><output id="zo"></output></label><input id="z" type="range" min="-15" max="15" value="0">
+<small>Момент наилучшего выравнивания звёзд с Землёй.</small>
+</div>
+</aside>
+</main>
+<dialog id="model">
+<form method="dialog"><button aria-label="Закрыть">×</button></form>
+<h2>Как рассчитана яркость?</h2>
+<p>Модель PSPL описывает одну точечную линзу и один точечный источник. Мы считаем, что звёзды равномерно смещаются друг относительно друга на небе. Свет самой линзы и соседних звёзд в расчёт потока не входит.</p>
+<h3>Радиус Эйнштейна</h3>
+<p>При идеальном выравнивании свет огибал бы линзу со всех сторон. С Земли изображение источника выглядело бы как кольцо. Его угловой радиус θ<sub>E</sub> служит единицей расстояния на схеме «Вид с Земли». Он зависит от массы линзы и расстояний до обеих звёзд.</p>
+<h3>От положения к усилению</h3>
+<p>В момент <i>t</i> угловое расстояние между линзой и истинным положением источника в единицах θ<sub>E</sub> равно <i>u</i>.</p>
+<div class="equation">u(t) = √[u₀² + ((t − t₀) / t<sub>E</sub>)²]</div>
+<p>Телескоп складывает потоки двух изображений. Делим сумму на поток источника без линзы и получаем усиление <i>A</i>.</p>
+<div class="equation">A(u) = (u² + 2) / (u √(u² + 4))</div>
+<p>Чем меньше <i>u</i>, тем больше <i>A</i>. Модель точечного источника даёт бесконечность при <i>u</i> = 0. У реальных звёзд есть размер, поэтому максимум конечен. Для одиночной линзы <i>u₀</i> начинается с 0,05.</p>
+<h3>Почему света больше?</h3>
+<p>Когда звезда-линза меняет геометрию пространства-времени, фотоны от источника идут по световым геодезическим. К Земле приходят два пучка с разных направлений. Фотон не раздваивается. Телескоп регистрирует суммарный поток двух изображений звезды.</p>
+<p>В модели одиночной точечной линзы вклады равны (A + 1)/2 и (A − 1)/2 в единицах потока без линзы. При A = 3,44 получаем 2,22 + 1,22 = 3,44. Яркость самой звезды постоянна.</p>
+<h3>Что условно на рисунке?</h3><p>Несколько линий изображают ширину двух пучков. Число точек, их скорость и форма лучей схематичны. Пауза фотонов управляет иллюстрацией, а кнопка под графиком меняет день наблюдения.</p>
+<p>На виде сбоку углы отклонения увеличены. В плоскости линзы положения двух пучков заданы решениями уравнения точечной линзы. Изгиб сглажен для наглядности. Масштаб рисунка и размеры объектов условны. Плоскость схемы поворачивается вслед за источником. Сетка помогает представить искривление. На виде с Земли показаны расчётные положения изображений в увеличенном масштабе. Размеры точек и свечение условны. Точные значения усиления смотри на графике.</p>
+<p>На главном экране показаны расчётные кривые. Наблюдения и анализ приведены отдельно в разделе KMTNet.</p>
+<h3>Масса, расстояния и время</h3><p>Для звёзд в нашей Галактике обозначим расстояния от Земли до линзы и источника через Dₗ и Dₛ. На одной прямой угол отклонения 4GM/(c²R) и геометрия луча дают</p>
+<div class="equation">θ<sub>E</sub>² = (4GM/c²) (1/Dₗ − 1/Dₛ)<br>R<sub>E</sub> = Dₗθ<sub>E</sub> · &nbsp; t<sub>E</sub> = R<sub>E</sub> / v⊥</div>
+<p>Угол здесь в радианах. В интерфейсе mas — миллисекунда дуги. Расчёт предполагает прямолинейное относительное движение. По одному времени события нельзя однозначно определить массу линзы.</p>
+<h3>Звезда с планетой · 2L1S</h3><p>Для двух линз и одного равномерно светящегося источника использован <a href="https://github.com/valboz/VBMicrolensing" target="_blank" rel="noopener">VBMicrolensing 5.7</a>, BinaryMag2. Показаны 60 заранее рассчитанных сочетаний q, s и α с шагом 0,02 суток по времени. Острые максимумы между отсчётами могут быть пропущены. Значения параметров выбираются дискретно. Координаты отсчитываются от центра масс, единица расстояния соответствует суммарной массе.</p><p>Пунктир соответствует точечному источнику и одиночной линзе той же суммарной массы в центре масс при тех же u₀ и tE. Это контрольная кривая, без повторной подгонки. ΔA = A₂ − A₁. При сравнении сохраняется масштаб системы. Указанные массы относительные, расстояние s не определяет радиус орбиты.</p><p>Начальный пример опирается на округлённые параметры широкого решения из <a href="https://arxiv.org/abs/1810.10792" target="_blank" rel="noopener">табл. 1 Zang et al. (2018)</a>. Время отсчитано от t₀. В этой демонстрации ρ принято равным 0,001.</p>
+<h3>Прочитать дальше</h3>
+<p>
+<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1088/0004-637X/784/1/64">The Astrophysical Journal, 2014 · Два изображения и их положения</a></p>
+</dialog>
+<dialog id="downloads">
+<form method="dialog"><button aria-label="Закрыть">×</button></form>
+<h2>Результат опыта</h2><p>Скопируй строку в свой дневник или сохрани её отдельным файлом.</p>
+<textarea aria-label="Запись для дневника" id="note" rows="4"></textarea>
+<div class="actions"><button class="primary" id="copy">Копировать</button><button id="save">Скачать .md</button></div>
+<p id="status" role="status"></p>
+<hr><h3>Кривая блеска</h3><p id="csvDesc"></p>
+<button id="csv"><svg><use href="#export"/></svg>Скачать CSV</button>
+</dialog>
+<dialog id="dataDialog">
+<form method="dialog"><button aria-label="Закрыть">×</button></form>
+<h2>KMT-2016-BLG-1397</h2><div class="credit">Arsan Tsoy &nbsp; / &nbsp; KMTNet · KASI &nbsp; / &nbsp; I-band</div><p class="import">Фотометрия KMTNet · KASI, полоса I. Для интерактивного просмотра загрузи <b>experiment/results/replay.csv</b>. Файл останется в браузере.</p>
+<input type="file" id="obsFile" accept=".csv,text/csv" aria-label="Открыть replay.csv">
+<p id="obsStatus" role="status"></p>
+<div id="obsPanel"><div class="actions"><select id="site" aria-label="Телескоп"><option value="all">Все телескопы</option><option>KMTA</option><option>KMTC</option><option>KMTS</option></select>
+<select id="period" aria-label="Период"><option value="peak">Около пика</option><option value="all">Весь сезон</option></select>
+<select id="res" aria-label="Модель"><option value="2">Звезда с планетой</option><option value="1">Одна линза</option></select></div>
+<canvas id="obsPlot" role="img" aria-label="Усиление и остатки по телескопам"></canvas>
+<small>Точки с погрешностями — наблюдения. Светлые метки — модель в моменты измерений. Снизу — разность наблюдения и расчёта в единицах погрешности. Все площадки приведены к шкале модели с планетой.</small></div>
+<section class="result"><p>Сравнение моделей на 890 измерениях. Жёлтая полоса отмечает известную аномалию. На участке 7512–7514 у одиночной линзы 9 из 10 точек отклоняются более чем на 3σ, у двойной таких точек нет.</p><a target="_blank" href="figures/KMT-2016-BLG-1397.png"><img src="figures/KMT-2016-BLG-1397.png" alt="KMT-2016-BLG-1397 · 1L1S / 2L1S"></a><div>1L1S χ² = 3671.52　 2L1S χ² = 2608.53　 Δχ² = 1062.99</div><p>Частичное воспроизведение по таблице 1 Zang et al. (2018). Проверено только широкое решение. После отбора 890 из 942 измерений оценка q изменилась с 0,0100 до 0,0158.</p></section><p><a href="https://kmtnet.kasi.re.kr/ulens/kmtnet_data_archive/webpages/Zang_et_al_2018_AJ_156_236.html" target="_blank" rel="noopener">Архив KASI</a> · <a href="https://arxiv.org/abs/1810.10792" target="_blank" rel="noopener">Zang et al. (2018), рис. 1</a></p></dialog>
+</body></html>

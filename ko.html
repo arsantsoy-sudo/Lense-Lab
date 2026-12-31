@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LenseLab — 중력 미세렌즈</title>
+<meta name="description" content="빛의 경로와 광도곡선을 살펴보고 세 가지 실험을 해 보세요.">
+<link rel="stylesheet" href="assets/lab.css">
+<script defer src="assets/binary.js"></script><script defer src="assets/language.js"></script><script defer src="assets/event.js"></script><script defer src="assets/sky.js"></script><script defer src="assets/lab.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6L3 20q0 1 2 1h14q2 0 2-1L14 9V3M7 14h10"/></symbol>
+<symbol id="export" viewBox="0 0 24 24"><path d="M4 14v6h16v-6M12 2v13m-5-5 5 5 5-5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 0 7"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="rays" viewBox="0 0 24 24"><path d="M1 12Q12 0 23 12 12 24 1 12Z"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+</defs></svg>
+<header>
+<div class="identity">
+<svg class="logo" aria-hidden="true" viewBox="0 0 50 44"><circle cx="25" cy="22" r="15" stroke-width="1.4"/><ellipse cx="25" cy="22" rx="24" ry="7" transform="rotate(-34 25 22)" stroke-width="1.25"/><path fill="currentColor" stroke="none" d="M25 9Q26 21 35 22Q26 23 25 35Q24 23 15 22Q24 21 25 9M38 2Q39 8 44 8Q39 9 38 14Q37 9 32 8Q37 8 38 2"/></svg>
+<span>LenseLab</span></div>
+<h1>중력 미세렌즈</h1>
+<nav aria-label="모드">
+<button id="learn" aria-pressed="true"><svg><use href="#book"/></svg>원리</button>
+<button id="lab" aria-pressed="false"><svg><use href="#flask"/></svg>실습</button>
+<button id="planet" aria-pressed="false">별과 행성</button>
+<button id="archive">KMTNet</button>
+<button id="tourBtn">도움말</button>
+
+<button id="files"><svg><use href="#export"/></svg>내보내기</button>
+</nav><select id="language" aria-label="Language"><option value="en">EN</option><option value="ko">한국어</option><option value="ru">RU</option></select>
+</header>
+<div id="walk" hidden><div class="guideText" aria-live="polite"><b id="stepNo"></b><span id="prompt"></span></div><div class="walkControl"><button id="skip">건너뛰기</button><button id="fwd" class="primary">다음</button></div></div>
+<main>
+<aside id="guide" aria-label="학습 자료">
+<div class="cap" id="guideTitle">목차</div>
+<div id="chapters"></div>
+<div id="reading" aria-live="polite">
+<h2 id="title"></h2>
+<div id="explain"></div>
+<p id="hint"></p>
+<details id="answer" hidden><summary>정답 확인</summary><p id="solution"></p></details>
+</div>
+<div class="advance"><button id="info">공식과 가정</button><button id="next"></button></div>
+</aside>
+<div class="center">
+<section class="universe" aria-label="중력 미세렌즈 모식도">
+<div class="toolbar">
+<div id="binaryHead" hidden>천구상 위치 <span>· 단위 θ<sub>E</sub></span></div><div class="views"><button id="side" aria-pressed="true"><svg><use href="#rays"/></svg>빛의 경로</button>
+<button id="front" aria-pressed="false"><svg><use href="#eye"/></svg>지구에서 본 모습</button></div>
+<label class="switch"><input type="checkbox" id="lens" checked><span></span><b id="lensState">렌즈 켜짐</b></label>
+</div>
+<div class="picture"><button id="bend" hidden>빛의 휘어짐 보기</button><canvas id="space" role="img" aria-label="광원에서 나온 빛이 렌즈 양쪽을 지나 지구에 도달합니다."></canvas><canvas id="lightLayer" aria-hidden="true" hidden></canvas><button id="toggleLight" hidden><span class="photon"></span>광자<svg aria-hidden="true"><use id="photonIcon" href="#pause"/></svg></button></div>
+<div id="caption"></div>
+</section>
+<section class="graph">
+<div class="row heading"><h2 id="chartTitle">광도곡선</h2><div class="mini"><button id="zoom">±15일</button><button id="delta" hidden>차이</button>
+<button id="imagePlot" aria-label="그래프를 PNG로 저장" title="그래프를 PNG로 저장"><svg><use href="#export"/></svg></button>
+<button id="expand" title="그래프 확대" aria-label="그래프 확대" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button></div><div class="peak">최댓값 <b id="peak"></b></div></div>
+<div id="key"></div><div class="plot"><canvas tabindex="0" id="chart" role="img" aria-label="120일간의 증폭률입니다. 그래프를 눌러 날짜를 선택하세요."></canvas></div>
+<div class="transport">
+<button id="run" title="재생" aria-label="재생"><svg><use id="runIcon" href="#play"/></svg></button>
+<span id="day"></span>
+<input aria-label="관측일" type="range" id="time" min="-60" max="60" step=".1" value="0">
+<button id="topbtn">최대점</button>
+</div></section>
+</div>
+<aside id="settings" aria-label="관측과 매개변수">
+<div class="scope">
+<h2>망원경 시야</h2>
+<canvas id="field" role="img" aria-label="중심부의 밝기가 변하는 모의 별 시야"></canvas>
+<div class="row bright"><span>증폭률</span><b id="amp"></b></div>
+<div id="sumLight" hidden></div><p id="signal"></p>
+</div>
+<div class="options">
+<div class="row"><h2 id="paramTitle">단일 렌즈</h2><button id="reset" title="매개변수 초기화"><svg><use href="#refresh"/></svg>초기화</button></div>
+<div id="world" hidden>
+<label for="mass">렌즈 질량 <output id="massOut"></output></label><input id="mass" type="range" min=".1" max="2" value=".5" step=".1">
+<label for="dl">렌즈까지 거리 <output id="dlOut"></output></label><input id="dl" type="range" min=".5" max="7.5" value="4" step=".5">
+<label for="ds">광원까지 거리 <output id="dsOut"></output></label><input id="ds" type="range" min="4" max="12" value="8" step=".5">
+<label for="speed">속력 <output id="speedOut"></output></label><input type="range" id="speed" min="60" max="360" step="10" value="180">
+<p id="scales"></p><small>렌즈 평면에서의 횡방향 속력입니다. 거리는 지구를 기준으로 하며 1 kpc는 약 3,262광년입니다.</small></div>
+<div id="pair" hidden>
+<label for="ratio">질량비 <i>q</i><output id="ratioOut"></output></label><input id="ratio" type="range" min="0" max="3" value="3">
+<small>행성 질량을 중심별 질량으로 나눈 값입니다.</small>
+<label for="sep">거리 <i>s</i><output id="sepOut"></output></label><input id="sep" type="range" min="0" max="4" value="3">
+<small>아인슈타인 반지름 단위로 나타낸 투영 거리입니다.</small>
+<label for="angle">방향 <i>α</i><output id="angleOut"></output></label><input id="angle" type="range" min="0" max="2" value="1">
+<small>렌즈 축과 광원의 이동 경로가 이루는 각도입니다.</small>
+<p id="pairNote">u₀ = 0.09 · tE = 41일<br>광원 반지름 ρ = 0.001.</p></div>
+<div id="normal"><label for="u">거리 <i>u₀</i><output id="uo"></output></label><input id="u" type="range" min=".05" max="1" step=".05" value=".3">
+<small>아인슈타인 반지름 단위로 나타낸 최소 각거리입니다.</small>
+<label for="e">시간 척도 <i>t<sub>E</sub></i><output id="eo"></output></label><input id="e" type="range" min="5" max="40" value="20">
+<small>광원이 렌즈에 대해 아인슈타인 반지름만큼 이동하는 시간입니다.</small>
+<label for="z">최대점 시각 <i>t₀</i><output id="zo"></output></label><input id="z" type="range" min="-15" max="15" value="0">
+<small>지구에서 볼 때 두 별이 가장 가깝게 보이는 시각입니다.</small>
+</div>
+</aside>
+</main>
+<dialog id="model">
+<form method="dialog"><button aria-label="닫기">×</button></form>
+<h2>밝기는 어떻게 계산할까요?</h2>
+<p>PSPL 모형은 하나의 점렌즈와 하나의 점광원이 상대적으로 등속 직선 운동을 한다고 가정합니다. 이 시뮬레이션에서는 렌즈와 주변 별의 빛을 제외합니다.</p>
+<h3>아인슈타인 반지름</h3>
+<p>정확히 일렬로 놓이면 렌즈 둘레에 고리가 나타납니다. 고리의 각반지름 θ<sub>E</sub> 는 지구에서 본 화면의 기준 단위이며 렌즈 질량과 두 별까지의 거리에 따라 달라집니다.</p>
+<h3>위치와 증폭률</h3>
+<p>시각 t에서 렌즈와 광원의 실제 위치 사이의 각거리를 θE 단위로 나타낸 값이 u입니다.</p><div class="equation">u(t) = √[u₀² + ((t − t₀) / t<sub>E</sub>)²]</div><p>두 상의 광속을 더한 뒤 렌즈가 없을 때의 광속으로 나누면 증폭률 A를 얻습니다.</p><div class="equation">A(u) = (u² + 2) / (u √(u² + 4))</div>
+<p>u가 작을수록 A가 커집니다. 점광원 모형에서는 u = 0일 때 증폭률이 발산하지만 실제 별은 크기가 있어 최댓값이 유한합니다. 여기서는 u₀의 최솟값을 0.05로 설정했습니다.</p><h3>왜 밝아질까요?</h3>
+<p>빛은 휘어진 시공간의 영측지선을 따릅니다. 두 광선 다발이 서로 다른 방향에서 지구에 도달합니다. 광자 하나는 하나의 경로를 따르며 망원경은 두 상의 빛을 합쳐 측정합니다.</p>
+<p>렌즈가 없을 때의 광속을 기준으로 두 상의 기여도는 (A + 1)/2와 (A − 1)/2입니다. A = 3.44일 때 2.22와 1.22를 더한 값입니다. 별 자체의 광도는 일정합니다.</p>
+<h3>그림에서 단순화한 부분</h3><p>선은 두 광선 다발을 나타냅니다. 광자의 수와 속도는 설명을 위한 것입니다. 광자 움직임과 그래프 아래 시간 조절은 별개입니다.</p>
+<p>옆모습에서는 편향각을 과장했습니다. 렌즈 평면의 위치는 점렌즈 방정식으로 계산하며 경로를 부드럽게 표현했습니다. 그림은 광원을 따라 회전합니다. 지구에서 본 모습은 상 사이의 간격을 확대했습니다. 수치는 그래프에서 확인하세요.</p>
+<p>기본 화면은 시뮬레이션입니다. 실제 관측 자료와 분석은 KMTNet에서 확인하세요.</p>
+<h3>질량, 거리와 시간</h3><p>우리은하 안의 렌즈와 광원까지의 거리를 각각 Dₗ과 Dₛ라 하면, 편향각 4GM/(c²R)과 기하학적 관계로 다음 식을 얻습니다.</p>
+<div class="equation">θ<sub>E</sub>² = (4GM/c²) (1/Dₗ − 1/Dₛ)<br>R<sub>E</sub> = Dₗθ<sub>E</sub> · &nbsp; t<sub>E</sub> = R<sub>E</sub> / v⊥</div>
+<p>각도는 라디안이며 화면에서는 밀리각초(mas)를 사용합니다. 시간 척도만으로 렌즈 질량을 결정할 수 없습니다.</p>
+<h3>별과 행성 · 2L1S</h3><p>두 렌즈와 표면 밝기가 균일한 광원을 계산하는 도구는 <a href="https://github.com/valboz/VBMicrolensing" target="_blank" rel="noopener">VBMicrolensing 5.7</a>의 BinaryMag2입니다. q, s, α의 조합 60개를 0.02일 간격으로 계산했습니다. 매우 짧은 극대는 놓칠 수 있습니다. 질량중심을 원점으로 하고 총질량에 해당하는 아인슈타인 반지름을 단위로 사용합니다.</p><p>점선은 같은 총질량을 질량중심에 모은 점렌즈와 점광원의 비교 곡선입니다. u₀와 tE를 고정하고 다시 적합하지 않았습니다. ΔA = A₂ − A₁입니다. 투영 거리 s만으로 궤도 반지름을 알 수 없습니다.</p><p>기본 예시는 다음 논문의 넓은 간격 해를 반올림해 사용했습니다. <a href="https://arxiv.org/abs/1810.10792" target="_blank" rel="noopener">Zang 외(2018) 표 1</a>. 시간은 t₀가 기준이며 ρ는 0.001로 고정했습니다.</p>
+<h3>더 읽어 보기</h3>
+<p>
+<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1088/0004-637X/784/1/64">The Astrophysical Journal, 2014 · 두 상의 위치</a></p>
+</dialog>
+<dialog id="downloads">
+<form method="dialog"><button aria-label="닫기">×</button></form>
+<h2>실험 결과</h2><p>기록을 복사하거나 파일로 저장하세요.</p>
+<textarea aria-label="실험 기록" id="note" rows="4"></textarea>
+<div class="actions"><button class="primary" id="copy">복사</button><button id="save">.md 저장</button></div>
+<p id="status" role="status"></p>
+<hr><h3>광도곡선</h3><p id="csvDesc"></p>
+<button id="csv"><svg><use href="#export"/></svg>CSV 저장</button>
+</dialog>
+<dialog id="dataDialog">
+<form method="dialog"><button aria-label="닫기">×</button></form>
+<h2>KMT-2016-BLG-1397</h2><div class="credit">Arsan Tsoy &nbsp; / &nbsp; KMTNet · KASI &nbsp; / &nbsp; I-band</div><p class="import">KMTNet · KASI I 대역 광도 자료입니다. 직접 계산한 결과를 보려면 다음 파일을 선택하세요. <b>experiment/results/replay.csv</b>. 파일은 브라우저에서만 처리됩니다.</p>
+<input type="file" id="obsFile" accept=".csv,text/csv" aria-label="replay.csv 열기">
+<p id="obsStatus" role="status"></p>
+<div id="obsPanel"><div class="actions"><select id="site" aria-label="관측소"><option value="all">모든 관측소</option><option>KMTA</option><option>KMTC</option><option>KMTS</option></select>
+<select id="period" aria-label="구간"><option value="peak">최대점 부근</option><option value="all">전체 시즌</option></select>
+<select id="res" aria-label="모형"><option value="2">별과 행성</option><option value="1">단일 렌즈</option></select></div>
+<canvas id="obsPlot" role="img" aria-label="관측소별 증폭률 및 잔차"></canvas>
+<small>점과 오차 막대는 관측값과 불확실성입니다. 흰 표시는 예측값이며 아래에는 관측 오차 단위로 잔차를 표시했습니다. 모든 관측소에 같은 2L1S 척도를 사용했습니다.</small></div>
+<section class="result"><p>노란 구간은 알려진 이상 신호를 표시합니다. 7512 ≤ HJD′ &lt; 7514에서 10개 중 단일 렌즈 모형과 3σ 넘게 차이 나는 점은 9개, 쌍성 렌즈 모형에서는 0개입니다.</p><a target="_blank" href="figures/KMT-2016-BLG-1397.png"><img src="figures/KMT-2016-BLG-1397.png" alt="KMT-2016-BLG-1397 · 1L1S / 2L1S"></a><div>1L1S χ² = 3671.52　 2L1S χ² = 2608.53　 Δχ² = 1062.99</div><p>Zang 외(2018)의 표 1을 바탕으로 분석 일부를 재현했습니다. 두 렌즈의 간격이 넓은 해만 검토했습니다. 관측값 942개 중 890개를 선별하자 추정 질량비 q가 0.0100에서 0.0158로 달라졌습니다.</p></section><p><a href="https://kmtnet.kasi.re.kr/ulens/kmtnet_data_archive/webpages/Zang_et_al_2018_AJ_156_236.html" target="_blank" rel="noopener">KASI 자료실</a> · <a href="https://arxiv.org/abs/1810.10792" target="_blank" rel="noopener">Zang 외(2018), 그림 1</a></p></dialog>
+</body></html>

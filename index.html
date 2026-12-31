@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LenseLab — Gravitational microlensing</title>
+<meta name="description" content="Trace starlight through a lens, explore light curves and try three experiments.">
+<link rel="stylesheet" href="assets/lab.css">
+<script defer src="assets/binary.js"></script><script defer src="assets/language.js"></script><script defer src="assets/event.js"></script><script defer src="assets/sky.js"></script><script defer src="assets/lab.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6L3 20q0 1 2 1h14q2 0 2-1L14 9V3M7 14h10"/></symbol>
+<symbol id="export" viewBox="0 0 24 24"><path d="M4 14v6h16v-6M12 2v13m-5-5 5 5 5-5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 0 7"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="rays" viewBox="0 0 24 24"><path d="M1 12Q12 0 23 12 12 24 1 12Z"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+</defs></svg>
+<header>
+<div class="identity">
+<svg class="logo" aria-hidden="true" viewBox="0 0 50 44"><circle cx="25" cy="22" r="15" stroke-width="1.4"/><ellipse cx="25" cy="22" rx="24" ry="7" transform="rotate(-34 25 22)" stroke-width="1.25"/><path fill="currentColor" stroke="none" d="M25 9Q26 21 35 22Q26 23 25 35Q24 23 15 22Q24 21 25 9M38 2Q39 8 44 8Q39 9 38 14Q37 9 32 8Q37 8 38 2"/></svg>
+<span>LenseLab</span></div>
+<h1>Gravitational microlensing</h1>
+<nav aria-label="Mode">
+<button id="learn" aria-pressed="true"><svg><use href="#book"/></svg>How it works</button>
+<button id="lab" aria-pressed="false"><svg><use href="#flask"/></svg>Lab</button>
+<button id="planet" aria-pressed="false">Star + planet</button>
+<button id="archive">KMTNet</button>
+<button id="tourBtn">Tour</button>
+
+<button id="files"><svg><use href="#export"/></svg>Export</button>
+</nav><select id="language" aria-label="Language"><option value="en">EN</option><option value="ko">한국어</option><option value="ru">RU</option></select>
+</header>
+<div id="walk" hidden><div class="guideText" aria-live="polite"><b id="stepNo"></b><span id="prompt"></span></div><div class="walkControl"><button id="skip">Skip</button><button id="fwd" class="primary">Next</button></div></div>
+<main>
+<aside id="guide" aria-label="Learning guide">
+<div class="cap" id="guideTitle">Chapters</div>
+<div id="chapters"></div>
+<div id="reading" aria-live="polite">
+<h2 id="title"></h2>
+<div id="explain"></div>
+<p id="hint"></p>
+<details id="answer" hidden><summary>Check your answer</summary><p id="solution"></p></details>
+</div>
+<div class="advance"><button id="info">Equations &amp; assumptions</button><button id="next"></button></div>
+</aside>
+<div class="center">
+<section class="universe" aria-label="Microlensing diagram">
+<div class="toolbar">
+<div id="binaryHead" hidden>Sky plane <span>· units of θ<sub>E</sub></span></div><div class="views"><button id="side" aria-pressed="true"><svg><use href="#rays"/></svg>Light paths</button>
+<button id="front" aria-pressed="false"><svg><use href="#eye"/></svg>Earth view</button></div>
+<label class="switch"><input type="checkbox" id="lens" checked><span></span><b id="lensState">Lens on</b></label>
+</div>
+<div class="picture"><button id="bend" hidden>Show bending</button><canvas id="space" role="img" aria-label="Light passes on either side of the lens and reaches Earth."></canvas><canvas id="lightLayer" aria-hidden="true" hidden></canvas><button id="toggleLight" hidden><span class="photon"></span>Photons<svg aria-hidden="true"><use id="photonIcon" href="#pause"/></svg></button></div>
+<div id="caption"></div>
+</section>
+<section class="graph">
+<div class="row heading"><h2 id="chartTitle">Light curve</h2><div class="mini"><button id="zoom">±15 d</button><button id="delta" hidden>Difference</button>
+<button id="imagePlot" aria-label="Save plot as PNG" title="Save plot as PNG"><svg><use href="#export"/></svg></button>
+<button id="expand" title="Expand plot" aria-label="Expand plot" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button></div><div class="peak">Peak <b id="peak"></b></div></div>
+<div id="key"></div><div class="plot"><canvas tabindex="0" id="chart" role="img" aria-label="Magnification over 120 days. Click to select a day."></canvas></div>
+<div class="transport">
+<button id="run" title="Play" aria-label="Play"><svg><use id="runIcon" href="#play"/></svg></button>
+<span id="day"></span>
+<input aria-label="Observation day" type="range" id="time" min="-60" max="60" step=".1" value="0">
+<button id="topbtn">To peak</button>
+</div></section>
+</div>
+<aside id="settings" aria-label="Observation and parameters">
+<div class="scope">
+<h2>Telescope view</h2>
+<canvas id="field" role="img" aria-label="Simulated star field with a variable central brightness"></canvas>
+<div class="row bright"><span>Magnification</span><b id="amp"></b></div>
+<div id="sumLight" hidden></div><p id="signal"></p>
+</div>
+<div class="options">
+<div class="row"><h2 id="paramTitle">Single lens</h2><button id="reset" title="Reset parameters"><svg><use href="#refresh"/></svg>Reset</button></div>
+<div id="world" hidden>
+<label for="mass">Lens mass <output id="massOut"></output></label><input id="mass" type="range" min=".1" max="2" value=".5" step=".1">
+<label for="dl">Lens distance <output id="dlOut"></output></label><input id="dl" type="range" min=".5" max="7.5" value="4" step=".5">
+<label for="ds">Source distance <output id="dsOut"></output></label><input id="ds" type="range" min="4" max="12" value="8" step=".5">
+<label for="speed">Speed <output id="speedOut"></output></label><input type="range" id="speed" min="60" max="360" step="10" value="180">
+<p id="scales"></p><small>Transverse speed in the lens plane. Distances are measured from Earth. 1 kpc ≈ 3,262 light-years.</small></div>
+<div id="pair" hidden>
+<label for="ratio">Mass ratio <i>q</i><output id="ratioOut"></output></label><input id="ratio" type="range" min="0" max="3" value="3">
+<small>Planet mass divided by host star mass.</small>
+<label for="sep">Separation <i>s</i><output id="sepOut"></output></label><input id="sep" type="range" min="0" max="4" value="3">
+<small>Projected separation in Einstein radii.</small>
+<label for="angle">Direction <i>α</i><output id="angleOut"></output></label><input id="angle" type="range" min="0" max="2" value="1">
+<small>Angle between the lens axis and source trajectory.</small>
+<p id="pairNote">u₀ = 0.09 · tE = 41 d<br>Source radius ρ = 0.001.</p></div>
+<div id="normal"><label for="u">Separation <i>u₀</i><output id="uo"></output></label><input id="u" type="range" min=".05" max="1" step=".05" value=".3">
+<small>Closest apparent approach in Einstein radii.</small>
+<label for="e">Timescale <i>t<sub>E</sub></i><output id="eo"></output></label><input id="e" type="range" min="5" max="40" value="20">
+<small>Time to move one Einstein radius relative to the lens.</small>
+<label for="z">Peak day <i>t₀</i><output id="zo"></output></label><input id="z" type="range" min="-15" max="15" value="0">
+<small>Closest alignment as seen from Earth.</small>
+</div>
+</aside>
+</main>
+<dialog id="model">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<h2>How is brightness calculated?</h2>
+<p>The PSPL model assumes one point lens, one point source and uniform relative motion. This simulation ignores light from the lens and nearby stars.</p>
+<h3>Einstein radius</h3>
+<p>Perfect alignment produces a ring around the lens. Its angular radius θ<sub>E</sub> sets the scale in Earth view. It depends on lens mass and both distances.</p>
+<h3>From position to magnification</h3>
+<p>At time <i>t</i> the angular distance from the lens to the unlensed source in units of θ<sub>E</sub> is <i>u</i>.</p>
+<div class="equation">u(t) = √[u₀² + ((t − t₀) / t<sub>E</sub>)²]</div>
+<p>The summed flux of both images divided by the unlensed flux gives the magnification <i>A</i>.</p>
+<div class="equation">A(u) = (u² + 2) / (u √(u² + 4))</div>
+<p>A smaller <i>u</i> gives a larger <i>A</i>. A point source has infinite magnification at <i>u</i> = 0. Real stars have finite size and a finite maximum. Here the minimum <i>u₀</i> is 0.05.</p>
+<h3>Why is there more light?</h3>
+<p>Light follows null geodesics through curved spacetime. Two bundles reach Earth from different directions. Each photon follows one path and the telescope sums the flux of both images.</p>
+<p>The two images contribute (A + 1)/2 and (A − 1)/2 in units of the unlensed flux. At A = 3.44, the sum is 2.22 + 1.22. The intrinsic luminosity stays constant.</p>
+<h3>What is schematic?</h3><p>Lines illustrate two light bundles. Photon count and speed are illustrative. Pause photons separately from the time control below the plot.</p>
+<p>The side view exaggerates deflection. The point-lens equation sets ray positions in the lens plane. Paths are smoothed and the drawing rotates with the source. Earth view magnifies the image separation. Read quantitative values from the plot.</p>
+<p>The main view shows simulations. Open KMTNet for observations and analysis.</p>
+<h3>Mass, distance and time</h3><p>For a Galactic lens at Dₗ and a source at Dₛ, the deflection 4GM/(c²R) and the geometry give</p>
+<div class="equation">θ<sub>E</sub>² = (4GM/c²) (1/Dₗ − 1/Dₛ)<br>R<sub>E</sub> = Dₗθ<sub>E</sub> · &nbsp; t<sub>E</sub> = R<sub>E</sub> / v⊥</div>
+<p>Angles are in radians. The interface uses milliarcseconds (mas). The timescale alone cannot determine the lens mass.</p>
+<h3>Star + planet · 2L1S</h3><p>Two lenses and one uniformly bright source are modeled with <a href="https://github.com/valboz/VBMicrolensing" target="_blank" rel="noopener">VBMicrolensing 5.7</a>, BinaryMag2. The grid covers 60 combinations of q, s and α at 0.02-day intervals. Narrow peaks between samples may be missed. Coordinates use the center of mass and the Einstein radius of the total mass.</p><p>The dashed line uses a single point lens of equal total mass at the center of mass with the same u₀ and tE. It is a fixed control without refitting. ΔA = A₂ − A₁. The projected separation s does not give the orbital radius.</p><p>The default example uses rounded wide-solution parameters from <a href="https://arxiv.org/abs/1810.10792" target="_blank" rel="noopener">Table 1 of Zang et al. (2018)</a>. Time is relative to t₀ and ρ is fixed at 0.001.</p>
+<h3>Further reading</h3>
+<p>
+<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1088/0004-637X/784/1/64">The Astrophysical Journal, 2014 · Positions of the two images</a></p>
+</dialog>
+<dialog id="downloads">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<h2>Experiment results</h2><p>Copy this entry to your notes or save it as a file.</p>
+<textarea aria-label="Lab notes" id="note" rows="4"></textarea>
+<div class="actions"><button class="primary" id="copy">Copy</button><button id="save">Save .md</button></div>
+<p id="status" role="status"></p>
+<hr><h3>Light curve</h3><p id="csvDesc"></p>
+<button id="csv"><svg><use href="#export"/></svg>Save CSV</button>
+</dialog>
+<dialog id="dataDialog">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<h2>KMT-2016-BLG-1397</h2><div class="credit">Arsan Tsoy &nbsp; / &nbsp; KMTNet · KASI &nbsp; / &nbsp; I-band</div><p class="import">KMTNet · KASI I-band photometry. To view your own fit, load <b>experiment/results/replay.csv</b>. The file stays in your browser.</p>
+<input type="file" id="obsFile" accept=".csv,text/csv" aria-label="Open replay.csv">
+<p id="obsStatus" role="status"></p>
+<div id="obsPanel"><div class="actions"><select id="site" aria-label="Observatory"><option value="all">All sites</option><option>KMTA</option><option>KMTC</option><option>KMTS</option></select>
+<select id="period" aria-label="Interval"><option value="peak">Near peak</option><option value="all">Full season</option></select>
+<select id="res" aria-label="Model"><option value="2">Star + planet</option><option value="1">Single lens</option></select></div>
+<canvas id="obsPlot" role="img" aria-label="Magnification and residuals by site"></canvas>
+<small>Points show observations with uncertainties. White ticks mark predictions. The lower panel shows residuals in units of measurement uncertainty. All sites share the 2L1S scale.</small></div>
+<section class="result"><p>The shaded band marks a known anomaly. For 7512 ≤ HJD′ &lt; 7514, 9 of 10 measurements differ by more than 3σ from the single-lens prediction and none from the binary-lens prediction.</p><a target="_blank" href="figures/KMT-2016-BLG-1397.png"><img src="figures/KMT-2016-BLG-1397.png" alt="KMT-2016-BLG-1397 · 1L1S / 2L1S"></a><div>1L1S χ² = 3671.52　 2L1S χ² = 2608.53　 Δχ² = 1062.99</div><p>Partial reproduction using Table 1 of Zang et al. (2018). Only the wide solution was tested. Filtering from 942 to 890 points shifted the fitted mass ratio q from 0.0100 to 0.0158.</p></section><p><a href="https://kmtnet.kasi.re.kr/ulens/kmtnet_data_archive/webpages/Zang_et_al_2018_AJ_156_236.html" target="_blank" rel="noopener">KASI archive</a> · <a href="https://arxiv.org/abs/1810.10792" target="_blank" rel="noopener">Zang et al. (2018), Fig. 1</a></p></dialog>
+</body></html>
